@@ -132,15 +132,18 @@
     var ap = HY.t(HY.AIRPORTS[s.airport].short);
     var seatFee = seats * 100 * trips, stopFee = s.stops * 100;
     var apExtra = HY.AIRPORTS[s.airport].extra || 0, apFee = apExtra * trips;
+    /* 接機加價：接機 1 趟；來回的回程也是接機，算 1 趟；送機不加 */
+    var pickFee = (isPick || isRound) ? HY.PICKUP_FEE : 0;
     var amt = function (n) { return quote ? HY.fmt(n) + HY.t('（併入報價）') : HY.fmt(n); };
     var lines = [{ k: HY.t('{a} × {n} 趟', { a: HY.t(isRound ? '來回' : '單程'), n: trips }), v: quote ? HY.t('專人報價') : HY.fmt(base * trips) }];
     if (apFee) lines.push({ k: HY.t('{a}加價', { a: ap }) + (trips > 1 ? HY.t(' × {n} 趟', { n: trips }) : ''), v: amt(apFee) });
+    if (pickFee) lines.push({ k: HY.t('接機加價'), v: amt(pickFee) });
     if (seats) lines.push({ k: HY.t('安全座椅 × {n}', { n: seats }) + (trips > 1 ? HY.t('（來回）') : ''), v: amt(seatFee) });
     if (s.stops) lines.push({ k: HY.t('中途停靠 × {n}', { n: s.stops }), v: amt(stopFee) });
     return {
       from: isPick ? ap : place, to: isPick ? place : ap, isRound: isRound, place: place, seats: seats,
       lines: lines, quote: quote, reason: reason,
-      total: quote ? HY.t('專人報價') : HY.fmt(base * trips + apFee + seatFee + stopFee)
+      total: quote ? HY.t('專人報價') : HY.fmt(base * trips + apFee + pickFee + seatFee + stopFee)
     };
   }
   function routeHTML(p) { return HY.esc(p.from) + (p.isRound ? HY.ICON.both : HY.ICON.arrow) + HY.esc(p.to); }

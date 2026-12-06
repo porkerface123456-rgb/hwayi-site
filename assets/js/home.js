@@ -30,7 +30,12 @@
     var extra = HY.AIRPORTS[ap].extra || 0;
     price.textContent = HY.fmt(HY.priceOf(county, area) + extra);
     price.classList.remove('is-quote');
-    $('q-note').textContent = extra ? HY.t('含{a}加價 {x}', { a: to, x: HY.fmt(extra) }) : '';
+    /* 查價顯示的是送機價；接機另加，在下方註明 */
+    var notes = [];
+    if (extra) notes.push(HY.t('含{a}加價 {x}', { a: to, x: HY.fmt(extra) }));
+    notes.push(HY.t('接機另加 {x}', { x: HY.fmt(HY.PICKUP_FEE) }));
+    var note = notes.join(HY.t('，'));
+    $('q-note').textContent = note.charAt(0).toUpperCase() + note.slice(1);
   }
 
   fillAreas('竹北');
